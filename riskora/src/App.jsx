@@ -9,6 +9,7 @@ import { calculateAssessmentScore } from './utils/scoring';
 import { RiskGauge } from './components/RiskGauge';
 import { AssessmentInspector } from './components/AssessmentInspector';
 import { ActionPlan } from './components/ActionPlan';
+import { Dashboard } from './components/Dashboard';
 import { NewPropertyModal } from './components/NewPropertyModal';
 import { LandingPage } from './components/LandingPage';
 import { MoonIcon, PlusIcon, PrinterIcon, ShieldCheckIcon, SunIcon } from './components/Icons';
@@ -43,7 +44,8 @@ export default function App() {
   const [assessments, setAssessments] = useState(loadInitialAssessments);
   const [activeId, setActiveId] = useState(() => assessments[0]?.id || 'home-primary');
   const [view, setView] = useState('landing');
-  const [activeTab, setActiveTab] = useState('inspector');
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [inspectorCategory, setInspectorCategory] = useState('all');
   const [theme, setTheme] = useState(loadInitialTheme);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -270,6 +272,15 @@ export default function App() {
               type="button"
               role="tab"
               className="view-tab"
+              aria-selected={activeTab === 'dashboard'}
+              onClick={() => setActiveTab('dashboard')}
+            >
+              Dashboard
+            </button>
+            <button
+              type="button"
+              role="tab"
+              className="view-tab"
               aria-selected={activeTab === 'inspector'}
               onClick={() => setActiveTab('inspector')}
             >
@@ -287,29 +298,47 @@ export default function App() {
           </div>
         </section>
 
-        {/* Main 2-Column Workspace */}
-        <div className="workspace-grid">
-          <div>
-            {activeTab === 'inspector' ? (
-              <AssessmentInspector
-                assessment={activeAssessment}
-                categoryStats={scoreResult.categoryStats}
-                onUpdateItem={handleUpdateItem}
-              />
-            ) : (
-              <ActionPlan
-                actionItems={scoreResult.actionItems}
-                onToggleMitigated={(itemId, mitigated) =>
-                  handleUpdateItem(itemId, { mitigated })
-                }
-              />
-            )}
-          </div>
+        {/* Main Workspace */}
+        {activeTab === 'dashboard' ? (
+          <Dashboard
+            assessment={activeAssessment}
+            scoreResult={scoreResult}
+            onNavigateTab={setActiveTab}
+            onSelectCategoryInInspector={(catId) => {
+              setInspectorCategory(catId);
+              setActiveTab('inspector');
+            }}
+            onToggleMitigated={(itemId, mitigated) =>
+              handleUpdateItem(itemId, { mitigated })
+            }
+            onUpdateItem={handleUpdateItem}
+          />
+        ) : (
+          <div className="workspace-grid">
+            <div>
+              {activeTab === 'inspector' ? (
+                <AssessmentInspector
+                  assessment={activeAssessment}
+                  categoryStats={scoreResult.categoryStats}
+                  activeCategory={inspectorCategory}
+                  onSelectCategory={setInspectorCategory}
+                  onUpdateItem={handleUpdateItem}
+                />
+              ) : (
+                <ActionPlan
+                  actionItems={scoreResult.actionItems}
+                  onToggleMitigated={(itemId, mitigated) =>
+                    handleUpdateItem(itemId, { mitigated })
+                  }
+                />
+              )}
+            </div>
 
-          <aside className="sticky-aside">
-            <RiskGauge scoreResult={scoreResult} />
-          </aside>
-        </div>
+            <aside className="sticky-aside">
+              <RiskGauge scoreResult={scoreResult} />
+            </aside>
+          </div>
+        )}
       </main>
 
       {isModalOpen && (

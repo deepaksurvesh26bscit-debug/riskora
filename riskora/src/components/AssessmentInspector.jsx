@@ -5,9 +5,10 @@ import { CategoryIcon } from './Icons';
 export function AssessmentInspector({
   assessment,
   categoryStats,
+  activeCategory,
+  onSelectCategory,
   onUpdateItem,
 }) {
-  const [activeCategory, setActiveCategory] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -32,7 +33,7 @@ export function AssessmentInspector({
           type="button"
           className="category-pill"
           aria-pressed={activeCategory === 'all'}
-          onClick={() => setActiveCategory('all')}
+          onClick={() => onSelectCategory('all')}
         >
           <span>All Zones</span>
           <span className="pill-score">{ASSESSMENT_ITEMS.length}</span>
@@ -43,7 +44,7 @@ export function AssessmentInspector({
             type="button"
             className="category-pill"
             aria-pressed={activeCategory === cat.id}
-            onClick={() => setActiveCategory(cat.id)}
+            onClick={() => onSelectCategory(cat.id)}
           >
             <CategoryIcon id={cat.id} size={15} />
             <span>{cat.shortName}</span>
