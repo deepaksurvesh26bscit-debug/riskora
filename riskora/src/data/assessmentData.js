@@ -427,6 +427,13 @@ export const INITIAL_ASSESSMENTS = [
     propertyType: 'single-family',
     yearBuilt: 1998,
     sqft: 2150,
+    household: {
+      floors: 2,
+      residents: 3,
+      children: 1,
+      elderly: 0,
+      pets: 1,
+    },
     hazards: ['storm', 'freeze'],
     updatedAt: '2026-12-30T14:20:00.000Z',
     responses: createDefaultResponses('sample'),

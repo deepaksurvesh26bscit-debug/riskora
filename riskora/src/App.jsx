@@ -486,6 +486,13 @@ export default function App() {
         {activeNav === 'assessment' && (
           assessmentSubTab === 'prep' ? (
             <AssessmentPrep
+              assessment={activeAssessment}
+              onUpdatePropertyType={(propertyType) =>
+                updateActiveAssessment((curr) => ({ ...curr, propertyType }))
+              }
+              onUpdateHousehold={(household) =>
+                updateActiveAssessment((curr) => ({ ...curr, household }))
+              }
               onStartInspection={() => setAssessmentSubTab('inspector')}
             />
           ) : (

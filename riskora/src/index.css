@@ -1306,6 +1306,12 @@
     font-size: 0.86rem;
     color: var(--text-secondary);
   }
+
+  .household-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 0.85rem;
+  }
 }
 
 @layer utilities {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CheckCircleIcon, ClipboardCheckIcon, ShieldCheckIcon } from './Icons';
+import { HouseholdForm } from './HouseholdForm';
 
 const PREP_ITEMS = [
   {
@@ -56,7 +57,12 @@ const INSTRUCTIONS = [
   },
 ];
 
-export function AssessmentPrep({ onStartInspection }) {
+export function AssessmentPrep({
+  assessment,
+  onUpdatePropertyType,
+  onUpdateHousehold,
+  onStartInspection,
+}) {
   const [checkedPrep, setCheckedPrep] = useState({});
 
   const completedPrepCount = PREP_ITEMS.filter((p) => checkedPrep[p.id]).length;
@@ -90,6 +96,14 @@ export function AssessmentPrep({ onStartInspection }) {
           <span>Begin Zone Inspection →</span>
         </button>
       </section>
+
+      {/* Household Information Form */}
+      <HouseholdForm
+        propertyType={assessment.propertyType}
+        household={assessment.household}
+        onChangePropertyType={onUpdatePropertyType}
+        onChangeHousehold={onUpdateHousehold}
+      />
 
       {/* Step-by-Step Instructions */}
       <section className="card card-pad" aria-label="Assessment Instructions">
