@@ -10,6 +10,7 @@ import { RiskGauge } from './components/RiskGauge';
 import { AssessmentInspector } from './components/AssessmentInspector';
 import { ActionPlan } from './components/ActionPlan';
 import { AssessmentPrep } from './components/AssessmentPrep';
+import { FireSafetyAssessment } from './components/FireSafetyAssessment';
 import { Dashboard } from './components/Dashboard';
 import { SafetyGuidelines } from './components/SafetyGuidelines';
 import { ChecklistHistory } from './components/ChecklistHistory';
@@ -440,6 +441,15 @@ export default function App() {
                 type="button"
                 role="tab"
                 className="view-tab"
+                aria-selected={assessmentSubTab === 'fire-safety'}
+                onClick={() => setAssessmentSubTab('fire-safety')}
+              >
+                Fire Safety
+              </button>
+              <button
+                type="button"
+                role="tab"
+                className="view-tab"
                 aria-selected={assessmentSubTab === 'inspector'}
                 onClick={() => setAssessmentSubTab('inspector')}
               >
@@ -498,7 +508,15 @@ export default function App() {
           ) : (
             <div className="workspace-grid">
               <div>
-                {assessmentSubTab === 'inspector' ? (
+                {assessmentSubTab === 'fire-safety' ? (
+                  <FireSafetyAssessment
+                    assessment={activeAssessment}
+                    fireScore={
+                      scoreResult.categoryStats.find((c) => c.id === 'fire')?.score ?? 100
+                    }
+                    onUpdateItem={handleUpdateItem}
+                  />
+                ) : assessmentSubTab === 'inspector' ? (
                   <AssessmentInspector
                     assessment={activeAssessment}
                     categoryStats={scoreResult.categoryStats}
