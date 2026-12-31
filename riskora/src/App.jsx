@@ -9,6 +9,7 @@ import { calculateAssessmentScore } from './utils/scoring';
 import { RiskGauge } from './components/RiskGauge';
 import { AssessmentInspector } from './components/AssessmentInspector';
 import { ActionPlan } from './components/ActionPlan';
+import { AssessmentPrep } from './components/AssessmentPrep';
 import { Dashboard } from './components/Dashboard';
 import { SafetyGuidelines } from './components/SafetyGuidelines';
 import { ChecklistHistory } from './components/ChecklistHistory';
@@ -430,6 +431,15 @@ export default function App() {
                 type="button"
                 role="tab"
                 className="view-tab"
+                aria-selected={assessmentSubTab === 'prep'}
+                onClick={() => setAssessmentSubTab('prep')}
+              >
+                Instructions &amp; Prep
+              </button>
+              <button
+                type="button"
+                role="tab"
+                className="view-tab"
                 aria-selected={assessmentSubTab === 'inspector'}
                 onClick={() => setAssessmentSubTab('inspector')}
               >
@@ -474,30 +484,36 @@ export default function App() {
         )}
 
         {activeNav === 'assessment' && (
-          <div className="workspace-grid">
-            <div>
-              {assessmentSubTab === 'inspector' ? (
-                <AssessmentInspector
-                  assessment={activeAssessment}
-                  categoryStats={scoreResult.categoryStats}
-                  activeCategory={inspectorCategory}
-                  onSelectCategory={setInspectorCategory}
-                  onUpdateItem={handleUpdateItem}
-                />
-              ) : (
-                <ActionPlan
-                  actionItems={scoreResult.actionItems}
-                  onToggleMitigated={(itemId, mitigated) =>
-                    handleUpdateItem(itemId, { mitigated })
-                  }
-                />
-              )}
-            </div>
+          assessmentSubTab === 'prep' ? (
+            <AssessmentPrep
+              onStartInspection={() => setAssessmentSubTab('inspector')}
+            />
+          ) : (
+            <div className="workspace-grid">
+              <div>
+                {assessmentSubTab === 'inspector' ? (
+                  <AssessmentInspector
+                    assessment={activeAssessment}
+                    categoryStats={scoreResult.categoryStats}
+                    activeCategory={inspectorCategory}
+                    onSelectCategory={setInspectorCategory}
+                    onUpdateItem={handleUpdateItem}
+                  />
+                ) : (
+                  <ActionPlan
+                    actionItems={scoreResult.actionItems}
+                    onToggleMitigated={(itemId, mitigated) =>
+                      handleUpdateItem(itemId, { mitigated })
+                    }
+                  />
+                )}
+              </div>
 
-            <aside className="sticky-aside">
-              <RiskGauge scoreResult={scoreResult} />
-            </aside>
-          </div>
+              <aside className="sticky-aside">
+                <RiskGauge scoreResult={scoreResult} />
+              </aside>
+            </div>
+          )
         )}
 
         {activeNav === 'guidelines' && (
