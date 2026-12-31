@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PROPERTY_TYPES } from '../data/assessmentData';
 
 export function NewPropertyModal({ onClose, onCreate }) {
@@ -7,6 +7,14 @@ export function NewPropertyModal({ onClose, onCreate }) {
   const [yearBuilt, setYearBuilt] = useState('2005');
   const [sqft, setSqft] = useState('1800');
   const [preset, setPreset] = useState('blank');
+
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') onClose();
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -21,7 +29,15 @@ export function NewPropertyModal({ onClose, onCreate }) {
   }
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="new-prop-title">
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="new-prop-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <form className="modal-panel" onSubmit={handleSubmit}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2 id="new-prop-title" style={{ fontSize: '1.15rem', fontWeight: 700 }}>

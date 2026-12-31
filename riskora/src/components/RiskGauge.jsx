@@ -5,7 +5,7 @@ export function RiskGauge({ scoreResult }) {
   const offset = circumference - (overallScore / 100) * circumference;
 
   return (
-    <section className="card card-pad score-panel" aria-label="Home Risk Score Summary">
+    <section className="card card-pad score-panel" aria-label="Home Risk Score Summary" aria-live="polite">
       <div className="gauge-wrap">
         <svg className="gauge-svg" viewBox="0 0 128 128" role="img" aria-label={`Overall safety score ${overallScore} out of 100`}>
           <circle

@@ -134,6 +134,7 @@ export function AssessmentInspector({
                       className="status-btn"
                       data-variant={st.id}
                       data-active={resp.status === st.id}
+                      aria-pressed={resp.status === st.id}
                       onClick={() =>
                         onUpdateItem(item.id, {
                           status: st.id,

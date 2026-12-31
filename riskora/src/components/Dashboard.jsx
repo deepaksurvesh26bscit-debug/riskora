@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ASSESSMENT_ITEMS, CATEGORIES } from '../data/assessmentData';
-import { CategoryIcon } from './Icons';
+import { AlertTriangleIcon, CategoryIcon, CheckCircleIcon, ClipboardCheckIcon, ShieldCheckIcon } from './Icons';
 
 export function Dashboard({
   assessment,
@@ -38,7 +38,12 @@ export function Dashboard({
       {/* Top KPI Row */}
       <section className="dash-kpi-grid" aria-label="Home safety key metrics">
         <article className="card card-pad dash-kpi-card">
-          <div className="dash-kpi-label">Home Safety Score</div>
+          <div className="dash-kpi-head">
+            <span className="dash-kpi-label">Home Safety Score</span>
+            <span className="kpi-icon" style={{ color: grade.colorToken, background: grade.bgToken }}>
+              <ShieldCheckIcon size={16} />
+            </span>
+          </div>
           <div className="dash-kpi-main">
             <span className="dash-kpi-number mono" style={{ color: grade.colorToken }}>
               {overallScore}
@@ -51,7 +56,12 @@ export function Dashboard({
         </article>
 
         <article className="card card-pad dash-kpi-card">
-          <div className="dash-kpi-label">Identified Risks</div>
+          <div className="dash-kpi-head">
+            <span className="dash-kpi-label">Identified Risks</span>
+            <span className="kpi-icon" style={{ color: counts.risk > 0 ? 'var(--risk-critical-text)' : 'var(--risk-low-text)', background: counts.risk > 0 ? 'var(--risk-critical-bg)' : 'var(--risk-low-bg)' }}>
+              <AlertTriangleIcon size={16} />
+            </span>
+          </div>
           <div className="dash-kpi-main">
             <span className="dash-kpi-number mono" style={{ color: counts.risk > 0 ? 'var(--risk-critical)' : 'var(--risk-low)' }}>
               {counts.risk + counts.attention}
@@ -63,7 +73,12 @@ export function Dashboard({
         </article>
 
         <article className="card card-pad dash-kpi-card">
-          <div className="dash-kpi-label">Completed Checks</div>
+          <div className="dash-kpi-head">
+            <span className="dash-kpi-label">Completed Checks</span>
+            <span className="kpi-icon" style={{ color: 'var(--risk-low-text)', background: 'var(--risk-low-bg)' }}>
+              <CheckCircleIcon size={16} />
+            </span>
+          </div>
           <div className="dash-kpi-main">
             <span className="dash-kpi-number mono" style={{ color: 'var(--risk-low)' }}>
               {completedChecksCount}
@@ -76,7 +91,12 @@ export function Dashboard({
         </article>
 
         <article className="card card-pad dash-kpi-card">
-          <div className="dash-kpi-label">Pending Tasks</div>
+          <div className="dash-kpi-head">
+            <span className="dash-kpi-label">Pending Tasks</span>
+            <span className="kpi-icon" style={{ color: pendingTasks.length > 0 ? 'var(--risk-moderate-text)' : 'var(--risk-low-text)', background: pendingTasks.length > 0 ? 'var(--risk-moderate-bg)' : 'var(--risk-low-bg)' }}>
+              <ClipboardCheckIcon size={16} />
+            </span>
+          </div>
           <div className="dash-kpi-main">
             <span className="dash-kpi-number mono" style={{ color: pendingTasks.length > 0 ? 'var(--risk-moderate)' : 'var(--risk-low)' }}>
               {pendingTasks.length}

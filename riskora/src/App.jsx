@@ -16,11 +16,16 @@ import { SettingsView } from './components/SettingsView';
 import { NewPropertyModal } from './components/NewPropertyModal';
 import { LandingPage } from './components/LandingPage';
 import {
+  BookOpenIcon,
+  ClipboardCheckIcon,
   CloseIcon,
+  DashboardIcon,
+  HistoryIcon,
   MenuIcon,
   MoonIcon,
   PlusIcon,
   PrinterIcon,
+  SettingsIcon,
   ShieldCheckIcon,
   SunIcon,
 } from './components/Icons';
@@ -30,11 +35,11 @@ const SNAPSHOTS_KEY = 'riskora_snapshots_v1';
 const THEME_KEY = 'riskora_theme_v1';
 
 const NAV_ITEMS = [
-  { id: 'dashboard', label: 'Dashboard' },
-  { id: 'assessment', label: 'Assessment' },
-  { id: 'guidelines', label: 'Safety Guidelines' },
-  { id: 'history', label: 'Checklist History' },
-  { id: 'settings', label: 'Settings' },
+  { id: 'dashboard', label: 'Dashboard', Icon: DashboardIcon },
+  { id: 'assessment', label: 'Assessment', Icon: ClipboardCheckIcon },
+  { id: 'guidelines', label: 'Safety Guidelines', Icon: BookOpenIcon },
+  { id: 'history', label: 'Checklist History', Icon: HistoryIcon },
+  { id: 'settings', label: 'Settings', Icon: SettingsIcon },
 ];
 
 function loadInitialAssessments() {
@@ -247,6 +252,9 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <header className="topbar no-print">
         <div className="topbar-inner">
           <button
@@ -266,15 +274,16 @@ export default function App() {
           </button>
 
           <nav className="workspace-nav" aria-label="Workspace navigation">
-            {NAV_ITEMS.map((item) => (
+            {NAV_ITEMS.map(({ id, label, Icon }) => (
               <button
-                key={item.id}
+                key={id}
                 type="button"
                 className="workspace-nav-btn"
-                aria-current={activeNav === item.id ? 'page' : undefined}
-                onClick={() => selectNav(item.id)}
+                aria-current={activeNav === id ? 'page' : undefined}
+                onClick={() => selectNav(id)}
               >
-                {item.label}
+                <Icon size={15} />
+                <span>{label}</span>
               </button>
             ))}
           </nav>
@@ -322,15 +331,16 @@ export default function App() {
 
         {mobileMenuOpen && (
           <nav className="mobile-drawer" aria-label="Mobile navigation">
-            {NAV_ITEMS.map((item) => (
+            {NAV_ITEMS.map(({ id, label, Icon }) => (
               <button
-                key={item.id}
+                key={id}
                 type="button"
                 className="mobile-drawer-btn"
-                aria-current={activeNav === item.id ? 'page' : undefined}
-                onClick={() => selectNav(item.id)}
+                aria-current={activeNav === id ? 'page' : undefined}
+                onClick={() => selectNav(id)}
               >
-                {item.label}
+                <Icon size={16} />
+                <span>{label}</span>
               </button>
             ))}
             <button
@@ -347,7 +357,7 @@ export default function App() {
         )}
       </header>
 
-      <main className="main-container">
+      <main id="main-content" className="main-container">
         {/* Property Context & Regional Hazards */}
         <section className="card card-pad property-bar" aria-label="Property Profile">
           <div style={{ display: 'grid', gap: '0.45rem' }}>

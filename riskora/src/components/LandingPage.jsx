@@ -11,6 +11,9 @@ export function LandingPage({ onStartAssessment, theme, onToggleTheme }) {
 
   return (
     <div className="app-shell">
+      <a href="#overview" className="skip-link">
+        Skip to overview
+      </a>
       <header className="topbar">
         <div className="topbar-inner">
           <a href="#overview" className="brand-lockup" style={{ textDecoration: 'none', color: 'inherit' }}>

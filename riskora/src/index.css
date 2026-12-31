@@ -1195,6 +1195,9 @@
   }
 
   .workspace-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
     border: none;
     background: transparent;
     padding: 0.45rem 0.75rem;
@@ -1241,15 +1244,52 @@
   }
 
   .mobile-drawer-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
     width: 100%;
     text-align: left;
     border: none;
     background: transparent;
-    padding: 0.6rem 0.75rem;
+    padding: 0.65rem 0.75rem;
     border-radius: var(--radius-sm);
     font-size: 0.9rem;
     font-weight: 500;
     color: var(--text-secondary);
+  }
+
+  .dash-kpi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .kpi-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0.5rem;
+    z-index: 100;
+    background: var(--brand-primary);
+    color: #ffffff;
+    padding: 0.55rem 0.95rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .skip-link:focus {
+    left: 0.75rem;
   }
 
   .mobile-drawer-btn[aria-current='page'] {
