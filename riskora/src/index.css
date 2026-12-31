@@ -792,6 +792,226 @@
     font-size: 0.85rem;
     font-weight: 500;
   }
+
+  /* Landing Page */
+  .landing-nav {
+    display: none;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .landing-nav {
+      display: flex;
+    }
+  }
+
+  .nav-link {
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: color var(--transition-fast);
+  }
+
+  .nav-link:hover {
+    color: var(--text-primary);
+  }
+
+  .btn-lg {
+    padding: 0.72rem 1.25rem;
+    font-size: 0.94rem;
+    border-radius: var(--radius-md);
+  }
+
+  .landing-main {
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 3vw, 2rem) 4rem;
+    flex: 1;
+    display: grid;
+    gap: clamp(3rem, 6vw, 5rem);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.75rem, 4vw, 3rem);
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+  }
+
+  .hero-copy {
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .hero-eyebrow {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: var(--brand-soft);
+    color: var(--brand-soft-text);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 4.4vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+  }
+
+  .hero-lead {
+    font-size: clamp(1rem, 1.4vw, 1.12rem);
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+  }
+
+  .hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .hero-stat {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .hero-stat-val {
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
+
+  .hero-stat-lbl {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .hero-preview {
+    display: grid;
+    gap: 1rem;
+    box-shadow: var(--shadow-md);
+  }
+
+  .preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .preview-alert {
+    padding: 0.7rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface-muted);
+    border-left: 3px solid var(--risk-moderate);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+
+  .landing-section {
+    display: grid;
+    gap: 1.5rem;
+    scroll-margin-top: 5.5rem;
+  }
+
+  .section-heading {
+    display: grid;
+    gap: 0.45rem;
+    max-width: 62ch;
+  }
+
+  .section-title {
+    font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .section-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+  }
+
+  .zones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .zone-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    transition: transform var(--transition-fast), border-color var(--transition-fast);
+  }
+
+  .zone-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+  }
+
+  .zone-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--bg-surface-muted);
+    display: grid;
+    place-items: center;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+
+  .step-card {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+  }
+
+  .step-num {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--brand-primary);
+  }
+
+  .cta-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    background: linear-gradient(135deg, var(--bg-surface), var(--bg-surface-muted));
+  }
+
+  .landing-footer {
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+  }
 }
 
 @layer utilities {

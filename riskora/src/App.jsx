@@ -10,6 +10,7 @@ import { RiskGauge } from './components/RiskGauge';
 import { AssessmentInspector } from './components/AssessmentInspector';
 import { ActionPlan } from './components/ActionPlan';
 import { NewPropertyModal } from './components/NewPropertyModal';
+import { LandingPage } from './components/LandingPage';
 import { MoonIcon, PlusIcon, PrinterIcon, ShieldCheckIcon, SunIcon } from './components/Icons';
 
 const STORAGE_KEY = 'riskora_assessments_v1';
@@ -41,6 +42,7 @@ function loadInitialTheme() {
 export default function App() {
   const [assessments, setAssessments] = useState(loadInitialAssessments);
   const [activeId, setActiveId] = useState(() => assessments[0]?.id || 'home-primary');
+  const [view, setView] = useState('landing');
   const [activeTab, setActiveTab] = useState('inspector');
   const [theme, setTheme] = useState(loadInitialTheme);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -124,11 +126,30 @@ export default function App() {
 
   const openActionCount = scoreResult.actionItems.filter((i) => !i.mitigated).length;
 
+  if (view === 'landing') {
+    return (
+      <LandingPage
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+        onStartAssessment={() => {
+          setView('assessment');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
+    );
+  }
+
   return (
     <div className="app-shell">
       <header className="topbar no-print">
         <div className="topbar-inner">
-          <div className="brand-lockup">
+          <button
+            type="button"
+            className="brand-lockup"
+            onClick={() => setView('landing')}
+            style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left' }}
+            title="Back to Riskora Overview"
+          >
             <div className="brand-mark">
               <ShieldCheckIcon size={21} />
             </div>
@@ -136,9 +157,16 @@ export default function App() {
               <div className="brand-title">Riskora</div>
               <div className="brand-subtitle">Home Risk Assessment</div>
             </div>
-          </div>
+          </button>
 
           <div className="topbar-actions">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setView('landing')}
+            >
+              Overview
+            </button>
             <button
               type="button"
               className="btn"
