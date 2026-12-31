@@ -10,12 +10,32 @@ import { RiskGauge } from './components/RiskGauge';
 import { AssessmentInspector } from './components/AssessmentInspector';
 import { ActionPlan } from './components/ActionPlan';
 import { Dashboard } from './components/Dashboard';
+import { SafetyGuidelines } from './components/SafetyGuidelines';
+import { ChecklistHistory } from './components/ChecklistHistory';
+import { SettingsView } from './components/SettingsView';
 import { NewPropertyModal } from './components/NewPropertyModal';
 import { LandingPage } from './components/LandingPage';
-import { MoonIcon, PlusIcon, PrinterIcon, ShieldCheckIcon, SunIcon } from './components/Icons';
+import {
+  CloseIcon,
+  MenuIcon,
+  MoonIcon,
+  PlusIcon,
+  PrinterIcon,
+  ShieldCheckIcon,
+  SunIcon,
+} from './components/Icons';
 
 const STORAGE_KEY = 'riskora_assessments_v1';
+const SNAPSHOTS_KEY = 'riskora_snapshots_v1';
 const THEME_KEY = 'riskora_theme_v1';
+
+const NAV_ITEMS = [
+  { id: 'dashboard', label: 'Dashboard' },
+  { id: 'assessment', label: 'Assessment' },
+  { id: 'guidelines', label: 'Safety Guidelines' },
+  { id: 'history', label: 'Checklist History' },
+  { id: 'settings', label: 'Settings' },
+];
 
 function loadInitialAssessments() {
   try {
@@ -30,6 +50,19 @@ function loadInitialAssessments() {
   return INITIAL_ASSESSMENTS;
 }
 
+function loadInitialSnapshots() {
+  try {
+    const raw = localStorage.getItem(SNAPSHOTS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // Fallback to empty
+  }
+  return [];
+}
+
 function loadInitialTheme() {
   try {
     const saved = localStorage.getItem(THEME_KEY);
@@ -42,12 +75,15 @@ function loadInitialTheme() {
 
 export default function App() {
   const [assessments, setAssessments] = useState(loadInitialAssessments);
+  const [snapshots, setSnapshots] = useState(loadInitialSnapshots);
   const [activeId, setActiveId] = useState(() => assessments[0]?.id || 'home-primary');
   const [view, setView] = useState('landing');
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeNav, setActiveNav] = useState('dashboard');
+  const [assessmentSubTab, setAssessmentSubTab] = useState('inspector');
   const [inspectorCategory, setInspectorCategory] = useState('all');
   const [theme, setTheme] = useState(loadInitialTheme);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -65,6 +101,14 @@ export default function App() {
       // Ignore storage errors
     }
   }, [assessments]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(snapshots));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [snapshots]);
 
   const activeAssessment =
     assessments.find((a) => a.id === activeId) || assessments[0];
@@ -126,6 +170,65 @@ export default function App() {
     setIsModalOpen(false);
   }
 
+  function handleSaveSnapshot() {
+    const snap = {
+      id: `snap-${Date.now()}`,
+      propertyId: activeAssessment.id,
+      propertyName: activeAssessment.name,
+      score: scoreResult.overallScore,
+      safeCount: scoreResult.counts.safe,
+      openCount: scoreResult.counts.risk + scoreResult.counts.attention,
+      createdAt: new Date().toISOString(),
+    };
+    setSnapshots((prev) => [snap, ...prev]);
+  }
+
+  function handleDuplicateAssessment(propId) {
+    const source = assessments.find((a) => a.id === propId);
+    if (!source) return;
+    const copyId = `prop-${Date.now()}`;
+    const copy = {
+      ...source,
+      id: copyId,
+      name: `${source.name} (Copy)`,
+      updatedAt: new Date().toISOString(),
+    };
+    setAssessments((prev) => [copy, ...prev]);
+    setActiveId(copyId);
+  }
+
+  function handleDeleteAssessment(propId) {
+    if (assessments.length <= 1) return;
+    const remaining = assessments.filter((a) => a.id !== propId);
+    setAssessments(remaining);
+    if (activeId === propId) {
+      setActiveId(remaining[0].id);
+    }
+  }
+
+  function handleExportJson() {
+    const blob = new Blob([JSON.stringify({ assessments, snapshots }, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `riskora-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function handleResetSample() {
+    setAssessments(INITIAL_ASSESSMENTS);
+    setActiveId(INITIAL_ASSESSMENTS[0].id);
+    setSnapshots([]);
+  }
+
+  function selectNav(navId) {
+    setActiveNav(navId);
+    setMobileMenuOpen(false);
+  }
+
   const openActionCount = scoreResult.actionItems.filter((i) => !i.mitigated).length;
 
   if (view === 'landing') {
@@ -135,6 +238,7 @@ export default function App() {
         onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
         onStartAssessment={() => {
           setView('assessment');
+          setActiveNav('dashboard');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       />
@@ -161,14 +265,21 @@ export default function App() {
             </div>
           </button>
 
+          <nav className="workspace-nav" aria-label="Workspace navigation">
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="workspace-nav-btn"
+                aria-current={activeNav === item.id ? 'page' : undefined}
+                onClick={() => selectNav(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
           <div className="topbar-actions">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setView('landing')}
-            >
-              Overview
-            </button>
             <button
               type="button"
               className="btn"
@@ -196,8 +307,44 @@ export default function App() {
             >
               {theme === 'light' ? <MoonIcon size={17} /> : <SunIcon size={17} />}
             </button>
+
+            <button
+              type="button"
+              className="btn btn-icon mobile-menu-toggle"
+              onClick={() => setMobileMenuOpen((o) => !o)}
+              aria-expanded={mobileMenuOpen}
+              aria-label="Toggle navigation menu"
+            >
+              {mobileMenuOpen ? <CloseIcon size={18} /> : <MenuIcon size={18} />}
+            </button>
           </div>
         </div>
+
+        {mobileMenuOpen && (
+          <nav className="mobile-drawer" aria-label="Mobile navigation">
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="mobile-drawer-btn"
+                aria-current={activeNav === item.id ? 'page' : undefined}
+                onClick={() => selectNav(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="mobile-drawer-btn"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setView('landing');
+              }}
+            >
+              ← Landing Overview
+            </button>
+          </nav>
+        )}
       </header>
 
       <main className="main-container">
@@ -267,56 +414,59 @@ export default function App() {
             </div>
           </div>
 
-          <div className="view-tabs no-print" role="tablist" aria-label="Assessment views">
-            <button
-              type="button"
-              role="tab"
-              className="view-tab"
-              aria-selected={activeTab === 'dashboard'}
-              onClick={() => setActiveTab('dashboard')}
-            >
-              Dashboard
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className="view-tab"
-              aria-selected={activeTab === 'inspector'}
-              onClick={() => setActiveTab('inspector')}
-            >
-              Inspector
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className="view-tab"
-              aria-selected={activeTab === 'actions'}
-              onClick={() => setActiveTab('actions')}
-            >
-              Action Plan ({openActionCount})
-            </button>
-          </div>
+          {activeNav === 'assessment' && (
+            <div className="view-tabs no-print" role="tablist" aria-label="Assessment mode">
+              <button
+                type="button"
+                role="tab"
+                className="view-tab"
+                aria-selected={assessmentSubTab === 'inspector'}
+                onClick={() => setAssessmentSubTab('inspector')}
+              >
+                Inspector
+              </button>
+              <button
+                type="button"
+                role="tab"
+                className="view-tab"
+                aria-selected={assessmentSubTab === 'actions'}
+                onClick={() => setAssessmentSubTab('actions')}
+              >
+                Action Plan ({openActionCount})
+              </button>
+            </div>
+          )}
         </section>
 
-        {/* Main Workspace */}
-        {activeTab === 'dashboard' ? (
+        {/* Active View */}
+        {activeNav === 'dashboard' && (
           <Dashboard
             assessment={activeAssessment}
             scoreResult={scoreResult}
-            onNavigateTab={setActiveTab}
+            onNavigateTab={(tab) => {
+              if (tab === 'inspector' || tab === 'actions') {
+                setAssessmentSubTab(tab);
+                setActiveNav('assessment');
+              } else {
+                setActiveNav(tab);
+              }
+            }}
             onSelectCategoryInInspector={(catId) => {
               setInspectorCategory(catId);
-              setActiveTab('inspector');
+              setAssessmentSubTab('inspector');
+              setActiveNav('assessment');
             }}
             onToggleMitigated={(itemId, mitigated) =>
               handleUpdateItem(itemId, { mitigated })
             }
             onUpdateItem={handleUpdateItem}
           />
-        ) : (
+        )}
+
+        {activeNav === 'assessment' && (
           <div className="workspace-grid">
             <div>
-              {activeTab === 'inspector' ? (
+              {assessmentSubTab === 'inspector' ? (
                 <AssessmentInspector
                   assessment={activeAssessment}
                   categoryStats={scoreResult.categoryStats}
@@ -338,6 +488,44 @@ export default function App() {
               <RiskGauge scoreResult={scoreResult} />
             </aside>
           </div>
+        )}
+
+        {activeNav === 'guidelines' && (
+          <SafetyGuidelines
+            onStartZoneAssessment={(catId) => {
+              setInspectorCategory(catId);
+              setAssessmentSubTab('inspector');
+              setActiveNav('assessment');
+            }}
+          />
+        )}
+
+        {activeNav === 'history' && (
+          <ChecklistHistory
+            assessments={assessments}
+            activeId={activeAssessment.id}
+            snapshots={snapshots}
+            onSelectAssessment={(id) => {
+              setActiveId(id);
+              setActiveNav('dashboard');
+            }}
+            onSaveSnapshot={handleSaveSnapshot}
+            onDuplicateAssessment={handleDuplicateAssessment}
+            onDeleteAssessment={handleDeleteAssessment}
+          />
+        )}
+
+        {activeNav === 'settings' && (
+          <SettingsView
+            assessment={activeAssessment}
+            theme={theme}
+            onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+            onUpdateProperty={(patch) =>
+              updateActiveAssessment((curr) => ({ ...curr, ...patch }))
+            }
+            onExportJson={handleExportJson}
+            onResetSample={handleResetSample}
+          />
         )}
       </main>
 
