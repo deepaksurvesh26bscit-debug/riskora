@@ -1,0 +1,295 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  INITIAL_ASSESSMENTS,
+  PROPERTY_TYPES,
+  REGIONAL_HAZARDS,
+  createDefaultResponses,
+} from './data/assessmentData';
+import { calculateAssessmentScore } from './utils/scoring';
+import { RiskGauge } from './components/RiskGauge';
+import { AssessmentInspector } from './components/AssessmentInspector';
+import { ActionPlan } from './components/ActionPlan';
+import { NewPropertyModal } from './components/NewPropertyModal';
+import { MoonIcon, PlusIcon, PrinterIcon, ShieldCheckIcon, SunIcon } from './components/Icons';
+
+const STORAGE_KEY = 'riskora_assessments_v1';
+const THEME_KEY = 'riskora_theme_v1';
+
+function loadInitialAssessments() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    // Fallback to defaults if storage is unavailable
+  }
+  return INITIAL_ASSESSMENTS;
+}
+
+function loadInitialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+export default function App() {
+  const [assessments, setAssessments] = useState(loadInitialAssessments);
+  const [activeId, setActiveId] = useState(() => assessments[0]?.id || 'home-primary');
+  const [activeTab, setActiveTab] = useState('inspector');
+  const [theme, setTheme] = useState(loadInitialTheme);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(assessments));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [assessments]);
+
+  const activeAssessment =
+    assessments.find((a) => a.id === activeId) || assessments[0];
+
+  const scoreResult = useMemo(
+    () => calculateAssessmentScore(activeAssessment),
+    [activeAssessment]
+  );
+
+  function updateActiveAssessment(updater) {
+    setAssessments((prev) =>
+      prev.map((item) =>
+        item.id === activeAssessment.id
+          ? { ...updater(item), updatedAt: new Date().toISOString() }
+          : item
+      )
+    );
+  }
+
+  function handleUpdateItem(itemId, patch) {
+    updateActiveAssessment((curr) => ({
+      ...curr,
+      responses: {
+        ...curr.responses,
+        [itemId]: {
+          ...(curr.responses[itemId] || { status: 'safe', note: '', mitigated: false }),
+          ...patch,
+        },
+      },
+    }));
+  }
+
+  function handleToggleHazard(hazardId) {
+    updateActiveAssessment((curr) => {
+      const exists = curr.hazards.includes(hazardId);
+      return {
+        ...curr,
+        hazards: exists
+          ? curr.hazards.filter((h) => h !== hazardId)
+          : [...curr.hazards, hazardId],
+      };
+    });
+  }
+
+  function handleCreateProperty({ name, propertyType, yearBuilt, sqft, preset }) {
+    const newId = `prop-${Date.now()}`;
+    const created = {
+      id: newId,
+      name,
+      propertyType,
+      yearBuilt,
+      sqft,
+      hazards: [],
+      updatedAt: new Date().toISOString(),
+      responses: createDefaultResponses(preset),
+    };
+    setAssessments((prev) => [created, ...prev]);
+    setActiveId(newId);
+    setIsModalOpen(false);
+  }
+
+  const openActionCount = scoreResult.actionItems.filter((i) => !i.mitigated).length;
+
+  return (
+    <div className="app-shell">
+      <header className="topbar no-print">
+        <div className="topbar-inner">
+          <div className="brand-lockup">
+            <div className="brand-mark">
+              <ShieldCheckIcon size={21} />
+            </div>
+            <div>
+              <div className="brand-title">Riskora</div>
+              <div className="brand-subtitle">Home Risk Assessment</div>
+            </div>
+          </div>
+
+          <div className="topbar-actions">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setIsModalOpen(true)}
+            >
+              <PlusIcon size={15} />
+              <span>New Property</span>
+            </button>
+
+            <button
+              type="button"
+              className="btn"
+              onClick={() => window.print()}
+            >
+              <PrinterIcon size={15} />
+              <span>Report</span>
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-icon"
+              onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+              title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            >
+              {theme === 'light' ? <MoonIcon size={17} /> : <SunIcon size={17} />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="main-container">
+        {/* Property Context & Regional Hazards */}
+        <section className="card card-pad property-bar" aria-label="Property Profile">
+          <div style={{ display: 'grid', gap: '0.45rem' }}>
+            <div className="property-select-group">
+              <select
+                className="select-input"
+                aria-label="Select property assessment"
+                value={activeAssessment.id}
+                onChange={(e) => setActiveId(e.target.value)}
+                style={{ fontWeight: 600 }}
+              >
+                {assessments.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                className="select-input"
+                aria-label="Property type"
+                value={activeAssessment.propertyType}
+                onChange={(e) =>
+                  updateActiveAssessment((curr) => ({
+                    ...curr,
+                    propertyType: e.target.value,
+                  }))
+                }
+              >
+                {PROPERTY_TYPES.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              Built {activeAssessment.yearBuilt} · {activeAssessment.sqft.toLocaleString()} sq ft · Last updated{' '}
+              {new Date(activeAssessment.updatedAt).toLocaleDateString()}
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gap: '0.35rem' }}>
+            <span style={{ fontSize: '0.76rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
+              Regional Exposure Factors
+            </span>
+            <div className="hazard-chips" role="group" aria-label="Regional exposure factors">
+              {REGIONAL_HAZARDS.map((hz) => {
+                const pressed = activeAssessment.hazards.includes(hz.id);
+                return (
+                  <button
+                    key={hz.id}
+                    type="button"
+                    className="chip-toggle"
+                    aria-pressed={pressed}
+                    onClick={() => handleToggleHazard(hz.id)}
+                  >
+                    <span>{pressed ? '✓' : '+'}</span>
+                    <span>{hz.short}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="view-tabs no-print" role="tablist" aria-label="Assessment views">
+            <button
+              type="button"
+              role="tab"
+              className="view-tab"
+              aria-selected={activeTab === 'inspector'}
+              onClick={() => setActiveTab('inspector')}
+            >
+              Inspector
+            </button>
+            <button
+              type="button"
+              role="tab"
+              className="view-tab"
+              aria-selected={activeTab === 'actions'}
+              onClick={() => setActiveTab('actions')}
+            >
+              Action Plan ({openActionCount})
+            </button>
+          </div>
+        </section>
+
+        {/* Main 2-Column Workspace */}
+        <div className="workspace-grid">
+          <div>
+            {activeTab === 'inspector' ? (
+              <AssessmentInspector
+                assessment={activeAssessment}
+                categoryStats={scoreResult.categoryStats}
+                onUpdateItem={handleUpdateItem}
+              />
+            ) : (
+              <ActionPlan
+                actionItems={scoreResult.actionItems}
+                onToggleMitigated={(itemId, mitigated) =>
+                  handleUpdateItem(itemId, { mitigated })
+                }
+              />
+            )}
+          </div>
+
+          <aside className="sticky-aside">
+            <RiskGauge scoreResult={scoreResult} />
+          </aside>
+        </div>
+      </main>
+
+      {isModalOpen && (
+        <NewPropertyModal
+          onClose={() => setIsModalOpen(false)}
+          onCreate={handleCreateProperty}
+        />
+      )}
+    </div>
+  );
+}
